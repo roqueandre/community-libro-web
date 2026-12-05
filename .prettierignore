@@ -1,0 +1,7 @@
+.vite/
+out/
+dist/
+node_modules/
+docs/
+package-lock.json
+CLAUDE.md
