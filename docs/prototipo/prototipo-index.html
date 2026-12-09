@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-size="1" data-contrast="normal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca Comunitária – protótipo para validação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#101B33; --muted:#4A5671; --bg:#F3F5F9; --surface:#FFFFFF;
+  --line:#C9D1E0; --line-strong:#7C89A6;
+  --rail:#101B33; --rail-ink:#EEF1F8; --rail-muted:#B4BED6; --rail-line:#2B3857;
+  --primary:#1D44B8; --primary-ink:#FFFFFF; --primary-soft:#E6ECFB;
+  --red:#B42318; --red-soft:#FDECEA;
+  --green:#1B6E3C; --green-soft:#E3F4E9;
+  --amber:#6B4A00; --amber-soft:#FFF1C7;
+  --neutral:#4A5671; --neutral-soft:#E9EDF5;
+  --ring:#1D44B8; --ring-rail:#FFD166;
+}
+html[data-contrast="alto"]{
+  --ink:#000; --muted:#1A1A1A; --bg:#FFFFFF; --surface:#FFFFFF;
+  --line:#000; --line-strong:#000;
+  --rail:#000; --rail-ink:#FFFFFF; --rail-muted:#FFFFFF; --rail-line:#FFFFFF;
+  --primary:#0000B8; --primary-soft:#FFFFFF;
+  --red:#8A0000; --red-soft:#FFFFFF; --green:#004D1A; --green-soft:#FFFFFF;
+  --amber:#4A3200; --amber-soft:#FFFFFF; --neutral:#1A1A1A; --neutral-soft:#FFFFFF;
+  --ring:#0000B8;
+}
+*{box-sizing:border-box}
+html{font-size:112.5%}
+html[data-size="2"]{font-size:130%}
+html[data-size="3"]{font-size:150%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,-apple-system,Arial,sans-serif;line-height:1.5}
+h1,h2,h3{line-height:1.2;margin:0}
+h1{font-size:2rem;font-weight:700;letter-spacing:-.01em;outline:none}
+h2{font-size:1.2rem;font-weight:700}
+h3{font-size:1.05rem;font-weight:700}
+p{margin:0}
+a{color:var(--primary)}
+:focus-visible{outline:3px solid var(--ring);outline-offset:3px;border-radius:.25rem}
+.rail :focus-visible,.rail a:focus-visible{outline-color:var(--ring-rail)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ic{width:1.35em;height:1.35em;flex:none;vertical-align:-.25em}
+
+/* esqueleto */
+.app{display:grid;grid-template-columns:17.5rem minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
+.topo{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem;padding:.7rem 1.5rem;
+  background:var(--surface);border-bottom:2px solid var(--ink)}
+.marca{display:flex;align-items:center;gap:.7rem;font-weight:700;font-size:1.15rem}
+.marca svg{width:2.2rem;height:2.2rem}
+.proto{font-weight:400;font-size:.85rem;background:var(--amber-soft);color:var(--amber);border:2px solid var(--amber);
+  border-radius:.3rem;padding:0 .5rem}
+.topo-dir{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem}
+.ajustes{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.ajustes .rot{font-size:.9rem;color:var(--muted)}
+.mini{min-height:2.75rem;min-width:2.75rem;padding:.2rem .6rem;border:2px solid var(--ink);background:var(--surface);color:var(--ink);
+  border-radius:.4rem;font:inherit;font-weight:700;cursor:pointer}
+.mini[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.quem{font-size:.95rem}
+.rail{background:var(--rail);color:var(--rail-ink);padding:1.25rem 1rem 2rem}
+.rail h2{font-size:.95rem;font-weight:400;color:var(--rail-muted);margin:1.25rem .5rem .4rem}
+.rail h2:first-child{margin-top:0}
+.rail ul{list-style:none;margin:0;padding:0}
+.rail a{display:flex;align-items:center;gap:.7rem;min-height:3rem;padding:.4rem .7rem;border-radius:.5rem;color:var(--rail-ink);
+  text-decoration:none;font-weight:700;border:2px solid transparent}
+.rail a:hover{background:var(--rail-line)}
+.rail a[aria-current="page"]{background:var(--surface);color:var(--ink)}
+.cont{margin-left:auto;background:var(--red);color:#fff;border-radius:1rem;min-width:1.7rem;text-align:center;font-size:.9rem;padding:0 .45rem}
+.rail a[aria-current="page"] .cont{background:var(--red);color:#fff}
+main{padding:2rem 2.5rem 4rem;max-width:84rem;width:100%}
+main>.sub{color:var(--muted);margin-top:.35rem;max-width:44rem}
+.cab{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start;justify-content:space-between}
+
+/* componentes */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;padding:.55rem 1.2rem;
+  border:2px solid var(--ink);border-radius:.5rem;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--neutral-soft)}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.btn-primary:hover{background:#17368F}
+.btn-perigo{border-color:var(--red);color:var(--red)}
+.btn[aria-disabled="true"]{background:var(--neutral-soft);border:2px dashed var(--line-strong);color:#52607D;cursor:not-allowed}
+.btn[aria-disabled="true"]:hover{background:var(--neutral-soft)}
+.tag{display:inline-flex;align-items:center;gap:.35rem;border:2px solid;border-radius:.3rem;padding:0 .5rem;font-weight:700;font-size:.9rem;line-height:1.5;white-space:nowrap}
+.tag-ok{color:var(--green);background:var(--green-soft);border-color:var(--green)}
+.tag-erro{color:var(--red);background:var(--red-soft);border-color:var(--red)}
+.tag-info{color:var(--primary);background:var(--primary-soft);border-color:var(--primary)}
+.tag-aviso{color:var(--amber);background:var(--amber-soft);border-color:var(--amber)}
+.tag-neutro{color:var(--neutral);background:var(--neutral-soft);border-color:var(--neutral)}
+.aviso{display:flex;gap:.8rem;align-items:flex-start;padding:.85rem 1rem;border:2px solid;border-left-width:8px;border-radius:.35rem;margin:1rem 0;background:var(--surface)}
+.aviso .ic{margin-top:.15rem}
+.aviso-erro{border-color:var(--red);background:var(--red-soft)}
+.aviso-ok{border-color:var(--green);background:var(--green-soft)}
+.aviso-info{border-color:var(--primary);background:var(--primary-soft)}
+.aviso-aviso{border-color:var(--amber);background:var(--amber-soft)}
+.aviso strong{display:block}
+.aviso p+p{margin-top:.25rem}
+.dica{color:var(--muted);font-size:.95rem;margin-top:.25rem}
+
+/* formulários */
+label{display:block;font-weight:700;margin:1rem 0 .3rem}
+label .opc{font-weight:400;color:var(--muted)}
+input[type=text],input[type=search],input[type=password],input[type=date],input[type=number],select,textarea{
+  display:block;width:100%;min-height:3rem;padding:.5rem .8rem;border:2px solid var(--line-strong);border-radius:.45rem;
+  background:var(--surface);color:var(--ink);font:inherit}
+textarea{min-height:11rem;font-family:ui-monospace,Consolas,monospace;font-size:.9rem;line-height:1.4}
+input[aria-invalid="true"]{border-color:var(--red);border-width:3px}
+.erro-campo{color:var(--red);font-weight:700;margin-top:.3rem;display:flex;gap:.4rem;align-items:flex-start}
+.grade2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.5rem}
+.grade3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 1.5rem}
+.linha-acoes{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem;align-items:center}
+fieldset{border:0;padding:0;margin:1.5rem 0 0}
+legend{font-weight:700;font-size:1.1rem;padding:0;margin-bottom:.2rem}
+.check{display:flex;gap:.7rem;align-items:center;margin:1rem 0 0;font-weight:400}
+.check input{width:1.5rem;height:1.5rem;accent-color:var(--primary)}
+
+/* início */
+.inicio-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:2.5rem;margin-top:1.5rem}
+.bloco{border-top:3px solid var(--ink);padding-top:.8rem}
+.bloco>h2{margin-bottom:.8rem}
+.acoes{list-style:none;margin:0;padding:0;display:grid;gap:.75rem}
+.acao{display:flex;align-items:center;gap:1.1rem;padding:1rem 1.2rem;min-height:5rem;background:var(--surface);color:var(--ink);
+  border:2px solid var(--ink);border-radius:.6rem;text-decoration:none}
+.acao:hover{background:var(--primary-soft)}
+.acao .ic{width:2.1rem;height:2.1rem;color:var(--primary)}
+.acao strong{display:block;font-size:1.25rem}
+.acao span span{color:var(--muted)}
+.acao.destaque{background:var(--primary);border-color:var(--primary);color:#fff}
+.acao.destaque:hover{background:#17368F}
+.acao.destaque .ic,.acao.destaque span span{color:#fff}
+.numeros{display:flex;flex-wrap:wrap;gap:.75rem 2rem;margin:0 0 1.5rem}
+.numeros div{display:flex;flex-direction:column-reverse}
+.numeros dt{color:var(--muted)}
+.numeros dd{margin:0;font-size:2.1rem;font-weight:700;line-height:1.1}
+.numeros .alerta dd{color:var(--red)}
+.lista-simples{list-style:none;margin:0;padding:0}
+.lista-simples li{display:flex;flex-wrap:wrap;gap:.2rem .8rem;align-items:center;justify-content:space-between;padding:.7rem 0;border-bottom:1px solid var(--line)}
+details.demo{margin-top:2.5rem;border:2px dashed var(--line-strong);border-radius:.6rem;background:var(--surface)}
+details.demo summary{cursor:pointer;padding:.9rem 1.2rem;font-weight:700;min-height:3rem}
+details.demo .demo-in{padding:0 1.2rem 1.2rem}
+.demo-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:.6rem;margin-top:.8rem}
+.demo-lista .btn{justify-content:flex-start;text-align:left;font-weight:400}
+
+/* passos e listas de escolha */
+.duas{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:2.5rem;margin-top:1.5rem;align-items:start}
+.passo{border-top:3px solid var(--ink);padding:.8rem 0 1.5rem}
+.passo h2{display:flex;align-items:center;gap:.7rem;margin-bottom:.2rem}
+.passo .n{display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--ink);color:var(--surface);font-size:1rem}
+.lista{list-style:none;margin:.6rem 0 0;padding:0;display:grid;gap:.5rem}
+.item{display:grid;grid-template-columns:1fr auto;gap:.1rem .8rem;width:100%;text-align:left;padding:.7rem .9rem;min-height:3.25rem;
+  background:var(--surface);border:2px solid var(--line-strong);border-radius:.5rem;font:inherit;color:var(--ink);cursor:pointer;align-items:center}
+.item:hover{border-color:var(--ink)}
+.item[aria-pressed="true"]{border-color:var(--primary);border-width:3px;background:var(--primary-soft)}
+.item .t{font-weight:700}
+.item .s{color:var(--muted);font-size:.95rem;grid-column:1}
+.item .tag{grid-row:1/3;grid-column:2}
+.vazio{padding:.8rem 0;color:var(--muted)}
+.lateral{position:sticky;top:1rem;display:grid;gap:1rem}
+
+/* ficha */
+.ficha{position:relative;background:var(--surface);border:2px solid var(--ink);border-radius:2px;
+  padding:1.1rem 1.3rem 1.3rem 2.3rem;box-shadow:7px 7px 0 var(--line)}
+.ficha::before{content:"";position:absolute;left:.95rem;top:.7rem;bottom:.7rem;border-left:3px dotted var(--line-strong)}
+.ficha h3{margin-bottom:.7rem}
+.ficha dl{display:grid;grid-template-columns:auto 1fr;gap:.3rem 1rem;margin:0}
+.ficha dt{color:var(--muted)}
+.ficha dd{margin:0;font-weight:700}
+.ficha .prazo{margin-top:1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.ficha .prazo>span{color:var(--muted)}
+.carimbo{display:inline-block;border:3px solid var(--primary);color:var(--primary);border-radius:.35rem;
+  padding:.15rem .8rem;font-weight:700;font-size:1.65rem;line-height:1.25;letter-spacing:.03em;transform:rotate(-1.5deg)}
+.carimbo small{display:block;font-size:.85rem;font-weight:400;letter-spacing:0}
+.carimbo.atraso{border-color:var(--red);color:var(--red)}
+.carimbo.vazio-c{border-style:dashed;border-color:var(--line-strong);color:var(--muted)}
+
+/* tabelas */
+.rolagem{overflow-x:auto;margin-top:1rem}
+table{width:100%;border-collapse:collapse;background:var(--surface)}
+caption{text-align:left}
+th{text-align:left;padding:.6rem .8rem;border-bottom:3px solid var(--ink);white-space:nowrap;font-weight:700;background:var(--surface)}
+td{padding:.65rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+.filtros{display:flex;flex-wrap:wrap;gap:0 1.5rem;align-items:end;margin-top:1rem}
+.filtros>div{flex:1 1 13rem}
+.contagem{margin-top:.8rem;color:var(--muted)}
+.dados{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1.2rem;margin:0 0 1rem}
+.dados dt{color:var(--muted)}
+.dados dd{margin:0;font-weight:700}
+.hist{margin:.4rem 0 0;padding-left:1.2rem}
+.hist li{margin:.3rem 0}
+
+/* login */
+.entrada{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.entrada-form{padding:3rem clamp(1.5rem,6vw,5rem);background:var(--surface);display:flex;flex-direction:column;justify-content:center}
+.entrada-form form{max-width:26rem}
+.entrada-lado{background:var(--rail);color:var(--rail-ink);padding:3rem clamp(1.5rem,6vw,4rem);display:flex;flex-direction:column;justify-content:center;gap:1.5rem}
+.entrada-lado h2{color:#fff}
+.entrada-lado code{background:var(--rail-line);padding:0 .4rem;border-radius:.25rem;font-size:1rem;color:#fff}
+.entrada-lado ul{padding-left:1.2rem;margin:.4rem 0 0}
+.entrada .ajustes{margin-bottom:2rem}
+.entrada .ajustes .rot{color:var(--muted)}
+
+/* diálogo e aviso flutuante */
+dialog{border:2px solid var(--ink);border-radius:.7rem;padding:0;max-width:36rem;width:calc(100% - 2rem);background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(16,27,51,.6)}
+.dlg-in{padding:1.4rem 1.5rem}
+.dlg-c{margin:.8rem 0 0}
+.dlg-c p+p{margin-top:.6rem}
+.dlg-b{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:flex-end;margin-top:1.5rem}
+#aviso-flutuante{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);z-index:50;width:min(34rem,calc(100% - 2rem))}
+.toast{display:flex;gap:.8rem;align-items:flex-start;background:var(--ink);color:#fff;padding:.9rem 1rem;border-radius:.5rem;border:2px solid #fff;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.toast .ic{margin-top:.1rem}
+.toast button{margin-left:auto;min-height:2.5rem;min-width:2.5rem;background:transparent;color:#fff;border:2px solid #fff;border-radius:.4rem;font:inherit;cursor:pointer}
+.pular{position:absolute;left:.5rem;top:-4rem;background:var(--ink);color:#fff;padding:.7rem 1rem;border-radius:.4rem;z-index:100;font-weight:700}
+.pular:focus{top:.5rem}
+html[data-size="3"] .inicio-grid,html[data-size="3"] .duas{grid-template-columns:1fr}
+@media (max-width:62rem){
+  .app{grid-template-columns:1fr}
+  .rail{padding:.75rem 1rem}
+  .rail ul{display:flex;flex-wrap:wrap;gap:.25rem}
+  .rail h2{display:none}
+  main{padding:1.5rem 1.2rem 4rem}
+  .inicio-grid,.duas,.entrada{grid-template-columns:1fr}
+  .lateral{position:static}
+  .grade3{grid-template-columns:1fr 1fr}
+}
+@media (max-width:40rem){.grade2,.grade3{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="pular" id="pular" href="#inicio">Pular para o conteúdo</a>
+<div id="app"></div>
+<dialog id="dlg" aria-labelledby="dlg-t"></dialog>
+<div id="aviso-flutuante" role="status" aria-live="polite"></div>
+<noscript>Este protótipo precisa de JavaScript para funcionar.</noscript>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- utilidades ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const pad=n=>String(n).padStart(2,'0');
+const isoLocal=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hoje=()=>isoLocal(new Date());
+const agora=()=>{const d=new Date();return isoLocal(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
+const parseD=iso=>{const [y,m,d]=iso.slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
+const addDias=(iso,n)=>{const d=parseD(iso);d.setDate(d.getDate()+n);return isoLocal(d)};
+const difDias=(a,b)=>Math.round((parseD(a)-parseD(b))/864e5);
+const fmtD=iso=>{if(!iso)return '—';const [y,m,d]=iso.slice(0,10).split('-');return d+'/'+m+'/'+y};
+const fmtDH=s=>fmtD(s)+' '+s.slice(11,16);
+const DIAS=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const diaSemana=iso=>DIAS[parseD(iso).getDay()];
+const dataLonga=iso=>{const d=parseD(iso);return DIAS[d.getDay()]+', '+d.getDate()+' de '+MESES[d.getMonth()]+' de '+d.getFullYear()};
+const idade=(nasc,ref)=>{const a=parseD(nasc),b=parseD(ref||hoje());let i=b.getFullYear()-a.getFullYear();if(b.getMonth()<a.getMonth()||(b.getMonth()===a.getMonth()&&b.getDate()<a.getDate()))i--;return i};
+const primeiroNome=n=>String(n).split(' ')[0];
+const iniciais=n=>{const p=String(n).trim().split(/\s+/);return p.length<2?p[0]:p[0]+' '+p[p.length-1][0].toUpperCase()+'.'};
+const plural=(n,u,p)=>n+' '+(n===1?u:p);
+
+const ICONS={
+ home:'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 22V12h6v10',
+ book:'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z',
+ users:'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M23 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75',
+ alert:'M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z M12 9v4 M12 17h.01',
+ check:'M22 11.08V12a10 10 0 1 1-5.93-9.14 M22 4L12 14.01l-3-3',
+ clock:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 6v6l4 2',
+ out:'M7 17L17 7 M7 7h10v10',
+ in:'M17 7L7 17 M17 17H7V7',
+ renew:'M23 4v6h-6 M1 20v-6h6 M3.51 9a9 9 0 0 1 14.85-3.36L23 10 M1 14l4.64 4.36A9 9 0 0 0 20.49 15',
+ search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.35-4.35',
+ plus:'M12 5v14 M5 12h14',
+ userplus:'M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M8.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M20 8v6 M23 11h-6',
+ upload:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M17 8l-5-5-5 5 M12 3v12',
+ archive:'M21 8v13H3V8 M1 3h22v5H1z M10 12h4',
+ lock:'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4',
+ file:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M16 13H8 M16 17H8 M10 9H8',
+ logout:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9',
+ x:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M15 9l-6 6 M9 9l6 6',
+ info:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 16v-4 M12 8h.01',
+ ban:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M4.93 4.93l14.14 14.14'
+};
+const icon=n=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+(ICONS[n]||'')+'"/></svg>';
+
+/* ---------- dados fictícios ---------- */
+const KEY='biblioteca-proto-v1';
+window.CFG={idleWarn:9*60e3,idleLogout:60e3};
+let db,sessao=null,prefill=null,tWarn=null,tOut=null;
+
+function semear(){
+  const t=hoje(),D=n=>addDias(t,n);
+  const L=(id,c,ins,nome,nasc,doc,resp,tel,end,num,bairro,comp,ativo)=>({id,carteirinha:c,inscricao:ins,nome,nasc,doc,resp,tel,end,num,bairro,comp,ativo});
+  const B=(id,tombo,titulo,autor,editora,ano,cat,sit)=>({id,tombo,titulo,autor,editora,ano,categoria:cat,situacao:sit,criado:D(-300)});
+  const E=(id,l,b,s,p,r,dev)=>({id,leitorId:l,livroId:b,saida:s,prevista:p,renov:r,devolucao:dev||null});
+  const mv=(id,dia,hm,tipo,op,l,b,e,det)=>({id,dh:D(dia)+' '+hm+':00',tipo,opId:op,leitorId:l||null,livroId:b||null,empId:e||null,det:det||''});
+  return {
+    seq:{leitor:8,livro:16,emp:8,mov:40,op:3},
+    operadores:[
+      {id:1,nome:'Márcia Tavares',login:'marcia',senha:'demo',perfil:'ADMINISTRADOR',ativo:1},
+      {id:2,nome:'Paulo Mendes',login:'paulo',senha:'demo',perfil:'OPERADOR',ativo:1}],
+    leitores:[
+      L(1,'1001',D(-200),'Ana Beatriz Lima','1991-04-12','','','(11) 91234-5601','Rua das Acácias','120','Jardim Esperança','',1),
+      L(2,'1002',D(-180),'Carlos Eduardo Souza','1984-09-03','','','(11) 98877-2210','Rua do Sol','45','Vila Nova','Casa 2',1),
+      L(3,'1003',D(-150),'Maria das Dores Pereira','1958-01-27','','','(11) 95555-0148','Av. Brasil','800','Centro','Apto 31',1),
+      L(4,'1004',D(-120),'João Pedro Alves','2013-06-20','','Fátima Alves','(11) 97777-3321','Rua das Flores','17','Jardim Esperança','',1),
+      L(5,'1005',D(-400),'Teresa Cristina Rocha','1975-11-30','','','(11) 94444-8899','Travessa Verde','9','Vila Nova','',0),
+      L(6,'1006',D(-90),'Roberto Nunes','1969-07-08','','','(11) 93333-1024','Rua Sete','310','Centro','',1),
+      L(7,'1007',D(-60),'Lúcia Ferraz','1996-02-14','','','(11) 92222-7765','Rua das Palmeiras','64','Bela Vista','',1)],
+    livros:[
+      B(1,'0101','Dom Casmurro','Machado de Assis','Ática',1899,'Romance','EMPRESTADO'),
+      B(2,'0102','Memórias Póstumas de Brás Cubas','Machado de Assis','Ática',1881,'Romance','DISPONIVEL'),
+      B(3,'0103','Quincas Borba','Machado de Assis','Ática',1891,'Romance','DISPONIVEL'),
+      B(4,'0104','Iracema','José de Alencar','Moderna',1865,'Romance','DISPONIVEL'),
+      B(5,'0105','O Cortiço','Aluísio Azevedo','Moderna',1890,'Romance','EMPRESTADO'),
+      B(6,'0106','Vidas Secas','Graciliano Ramos','Record',1938,'Romance','EMPRESTADO'),
+      B(7,'0107','Capitães da Areia','Jorge Amado','Companhia das Letras',1937,'Romance','DISPONIVEL'),
+      B(8,'0108','A Moreninha','Joaquim Manuel de Macedo','Moderna',1844,'Romance','DISPONIVEL'),
+      B(9,'0109','Iracema (2º exemplar)','José de Alencar','Moderna',1865,'Romance','INATIVO'),
+      B(10,'0110','O Guarani','José de Alencar','Ática',1857,'Romance','DISPONIVEL'),
+      B(11,'0111','Alice no País das Maravilhas','Lewis Carroll','Zahar',1865,'Infantojuvenil','DISPONIVEL'),
+      B(12,'0112','Reinações de Narizinho','Monteiro Lobato','Globo',1931,'Infantojuvenil','EMPRESTADO'),
+      B(13,'0113','Dom Quixote','Miguel de Cervantes','Penguin',1605,'Clássicos','DISPONIVEL'),
+      B(14,'0114','Senhora','José de Alencar','Ática',1875,'Romance','DISPONIVEL'),
+      B(15,'0115','O Alienista','Machado de Assis','Ática',1882,'Contos','DISPONIVEL')],
+    emprestimos:[
+      E(1,2,5,D(-12),D(-5),0),
+      E(2,3,1,D(-5),D(2),0),
+      E(3,4,12,D(-16),D(5),2),
+      E(4,7,6,D(-10),D(-3),0),
+      E(5,1,2,D(-30),D(-23),0,D(-24)),
+      E(6,6,7,D(-28),D(-7),2,D(-8)),
+      E(7,3,13,D(-40),D(-33),0,D(-34))],
+    movs:[
+      mv(1,-40,'14:10','EMPRESTIMO',2,3,13,7),
+      mv(2,-34,'15:02','DEVOLUCAO',1,3,13,7),
+      mv(3,-30,'10:21','EMPRESTIMO',1,1,2,5),
+      mv(4,-28,'09:48','EMPRESTIMO',2,6,7,6),
+      mv(5,-24,'11:15','DEVOLUCAO',2,1,2,5),
+      mv(6,-21,'09:40','RENOVACAO',2,6,7,6,'Renovação 1 de 2'),
+      mv(7,-16,'16:30','EMPRESTIMO',1,4,12,3),
+      mv(8,-14,'10:05','RENOVACAO',2,6,7,6,'Renovação 2 de 2'),
+      mv(9,-12,'14:20','EMPRESTIMO',2,2,5,1),
+      mv(10,-10,'10:30','EMPRESTIMO',1,7,6,4),
+      mv(11,-9,'16:12','RENOVACAO',1,4,12,3,'Renovação 1 de 2'),
+      mv(12,-8,'11:00','DEVOLUCAO',1,6,7,6),
+      mv(13,-5,'09:55','EMPRESTIMO',2,3,1,2),
+      mv(14,-3,'17:02','BACKUP',1,null,null,null,'Cópia de segurança gerada'),
+      mv(15,-2,'15:44','RENOVACAO',1,4,12,3,'Renovação 2 de 2')]
+  };
+}
+function carregar(){try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);if(o&&o.livros)return o}}catch(e){}return semear()}
+function salvar(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+
+/* ---------- consultas e regras ---------- */
+const leitorPor=id=>db.leitores.find(x=>x.id===id);
+const livroPor=id=>db.livros.find(x=>x.id===id);
+const opPor=id=>db.operadores.find(x=>x.id===id);
+const empAtivoDoLeitor=id=>db.emprestimos.find(e=>e.leitorId===id&&!e.devolucao);
+const empAtivoDoLivro=id=>db.emprestimos.find(e=>e.livroId===id&&!e.devolucao);
+const atrasado=e=>!e.devolucao&&e.prevista<hoje();
+const diasAtraso=e=>difDias(hoje(),e.prevista);
+
+const TIPOS={ACESSO:'Acesso ao sistema',CADASTRO_LIVRO:'Cadastro de livro',CADASTRO_USUARIO:'Cadastro de leitor',IMPORTACAO_ACERVO:'Importação do acervo',EMPRESTIMO:'Empréstimo',RENOVACAO:'Renovação',DEVOLUCAO:'Devolução',BACKUP:'Backup'};
+
+function registrar(tipo,o){
+  o=o||{};
+  db.movs.push({id:db.seq.mov++,dh:agora(),tipo,opId:sessao.id,leitorId:o.leitorId||null,livroId:o.livroId||null,empId:o.empId||null,det:o.det||''});
+  salvar();
+}
+function stLeitor(l){
+  if(!l.ativo)return{k:'neutro',t:'Inativo',i:'ban'};
+  const e=empAtivoDoLeitor(l.id);
+  if(!e)return{k:'ok',t:'Em dia, sem livro',i:'check'};
+  if(atrasado(e))return{k:'erro',t:'Com pendência',i:'alert'};
+  return{k:'info',t:'Com livro emprestado',i:'book'};
+}
+function stLivro(b){
+  if(b.situacao==='DISPONIVEL')return{k:'ok',t:'Disponível',i:'check'};
+  if(b.situacao==='INATIVO')return{k:'neutro',t:'Inativo',i:'ban'};
+  const e=empAtivoDoLivro(b.id);
+  if(e&&atrasado(e))return{k:'erro',t:'Emprestado, atrasado',i:'alert'};
+  return{k:'info',t:'Emprestado',i:'book'};
+}
+function stPrazo(e){
+  if(e.devolucao)return{k:'neutro',t:'Devolvido em '+fmtD(e.devolucao),i:'check'};
+  if(atrasado(e))return{k:'erro',t:'Atrasado há '+plural(diasAtraso(e),'dia','dias'),i:'alert'};
+  const r=difDias(e.prevista,hoje());
+  if(r===0)return{k:'aviso',t:'Vence hoje',i:'clock'};
+  if(r<=2)return{k:'aviso',t:'Vence em '+plural(r,'dia','dias'),i:'clock'};
+  return{k:'info',t:'Vence em '+plural(r,'dia','dias'),i:'clock'};
+}
+const tag=s=>'<span class="tag tag-'+s.k+'">'+icon(s.i)+'<span>'+esc(s.t)+'</span></span>';
+
+function bloqueiosEmprestimo(l,b){
+  const m=[];
+  if(l){
+    if(!l.ativo)m.push('<strong>'+esc(l.nome)+' está inativo(a).</strong> Só leitores ativos podem pegar livros.');
+    const e=empAtivoDoLeitor(l.id);
+    if(e){
+      const lv=livroPor(e.livroId);
+      if(atrasado(e))m.push('<strong>'+esc(primeiroNome(l.nome))+' tem uma pendência.</strong> O livro “'+esc(lv.titulo)+'” venceu em '+fmtD(e.prevista)+' (atrasado há '+plural(diasAtraso(e),'dia','dias')+'). Registre a devolução antes de emprestar outro.');
+      else m.push('<strong>'+esc(primeiroNome(l.nome))+' já está com um livro.</strong> “'+esc(lv.titulo)+'” deve voltar até '+fmtD(e.prevista)+'. Cada leitor pode levar um livro por vez.');
+    }
+  }
+  if(b){
+    if(b.situacao==='INATIVO')m.push('<strong>Este livro está inativo.</strong> “'+esc(b.titulo)+'” foi retirado de circulação.');
+    if(b.situacao==='EMPRESTADO'){
+      const e=empAtivoDoLivro(b.id);
+      m.push('<strong>Este livro não está disponível.</strong> “'+esc(b.titulo)+'” está com '+esc(e?leitorPor(e.leitorId).nome:'outro leitor')+(e?' até '+fmtD(e.prevista):'')+'.');
+    }
+  }
+  return m;
+}
+function checarRenovacao(e){
+  if(e.devolucao)return'Este empréstimo já foi devolvido.';
+  if(atrasado(e))return'Este livro venceu em '+fmtD(e.prevista)+'. Livros vencidos não podem ser renovados: registre a devolução.';
+  if(e.renov>=2)return'Este empréstimo já foi renovado 2 vezes, que é o limite.';
+  return'';
+}
+function fazerEmprestimo(l,b){
+  const e={id:db.seq.emp++,leitorId:l.id,livroId:b.id,saida:hoje(),prevista:addDias(hoje(),7),renov:0,devolucao:null};
+  db.emprestimos.push(e);b.situacao='EMPRESTADO';
+  registrar('EMPRESTIMO',{leitorId:l.id,livroId:b.id,empId:e.id,det:'Devolução prevista para '+fmtD(e.prevista)});
+  return e;
+}
+function fazerRenovacao(e){
+  e.prevista=addDias(e.prevista,7);e.renov++;
+  registrar('RENOVACAO',{leitorId:e.leitorId,livroId:e.livroId,empId:e.id,det:'Renovação '+e.renov+' de 2; nova data '+fmtD(e.prevista)});
+}
+function fazerDevolucao(e){
+  const dias=atrasado(e)?diasAtraso(e):0;
+  e.devolucao=hoje();livroPor(e.livroId).situacao='DISPONIVEL';
+  registrar('DEVOLUCAO',{leitorId:e.leitorId,livroId:e.livroId,empId:e.id,det:dias?'Devolvido com '+plural(dias,'dia','dias')+' de atraso':''});
+}
+
+/* ---------- interface comum ---------- */
+function aviso(tipo,html,role){
+  const ic={erro:'alert',ok:'check',info:'info',aviso:'alert'}[tipo];
+  return '<div class="aviso aviso-'+tipo+'"'+(role?' role="'+role+'"':'')+'>'+icon(ic)+'<div>'+html+'</div></div>';
+}
+function toast(msg){
+  const c=$('#aviso-flutuante');
+  c.innerHTML='<div class="toast">'+icon('check')+'<span>'+esc(msg)+'</span><button type="button" aria-label="Fechar aviso" data-act="fechar-toast">×</button></div>';
+  clearTimeout(toast.t);toast.t=setTimeout(()=>{c.innerHTML=''},9000);
+}
+function dialogo(titulo,corpo,botoes){
+  return new Promise(res=>{
+    const d=$('#dlg');
+    d.innerHTML='<form method="dialog" class="dlg-in"><h2 id="dlg-t">'+esc(titulo)+'</h2><div class="dlg-c">'+corpo+'</div><div class="dlg-b">'+
+      botoes.map(b=>'<button class="btn '+(b.cls||'')+'" value="'+esc(b.valor)+'">'+esc(b.rotulo)+'</button>').join('')+'</div></form>';
+    d.returnValue='';
+    d.addEventListener('close',()=>res(d.returnValue),{once:true});
+    d.showModal();
+  });
+}
+const confirmar=(titulo,corpo,rotulo,cls)=>dialogo(titulo,corpo,[{rotulo:'Cancelar',valor:'nao'},{rotulo,valor:'sim',cls:cls||'btn-primary'}]).then(v=>v==='sim');
+
+function ficha(o){
+  /* o: {titulo, leitor, livro, saida, prevista, atraso, renov, vazio} */
+  const c=o.prevista?'<span class="carimbo'+(o.atraso?' atraso':'')+'">'+fmtD(o.prevista)+'<small>'+diaSemana(o.prevista)+'</small></span>':'<span class="carimbo vazio-c">—<small>escolha leitor e livro</small></span>';
+  return '<div class="ficha"><h3>'+esc(o.titulo||'Ficha de empréstimo')+'</h3><dl>'+
+    '<dt>Leitor</dt><dd>'+(o.leitor?esc(o.leitor):'<span style="font-weight:400;color:var(--muted)">escolha no passo 1</span>')+'</dd>'+
+    '<dt>Livro</dt><dd>'+(o.livro?esc(o.livro):'<span style="font-weight:400;color:var(--muted)">escolha no passo 2</span>')+'</dd>'+
+    '<dt>Saída</dt><dd>'+fmtD(o.saida||hoje())+'</dd>'+
+    (o.renov!=null?'<dt>Renovações</dt><dd>'+o.renov+' de 2</dd>':'')+
+    '</dl><div class="prazo"><span>Devolver até</span>'+c+'</div></div>';
+}
+
+function campo(id,rotulo,o){
+  o=o||{};
+  return '<div'+(o.cls?' class="'+o.cls+'"':'')+'><label for="'+id+'">'+esc(rotulo)+(o.req?' <span class="opc">(obrigatório)</span>':' <span class="opc">(opcional)</span>')+'</label>'+
+    '<input id="'+id+'" name="'+id+'" type="'+(o.tipo||'text')+'"'+(o.valor!=null?' value="'+esc(o.valor)+'"':'')+(o.ac?' autocomplete="'+o.ac+'"':' autocomplete="off"')+
+    (o.list?' list="'+o.list+'"':'')+(o.inputmode?' inputmode="'+o.inputmode+'"':'')+' aria-describedby="d-'+id+' e-'+id+'">'+
+    '<p class="dica" id="d-'+id+'">'+(o.dica||'')+'</p><div id="e-'+id+'"></div></div>';
+}
+function mostrarErros(form,erros,resumoEl){
+  $$('input',form).forEach(i=>{i.removeAttribute('aria-invalid');const e=$('#e-'+i.id,form);if(e)e.innerHTML=''});
+  const ks=Object.keys(erros);
+  ks.forEach(k=>{const i=$('#'+k,form);if(!i)return;i.setAttribute('aria-invalid','true');$('#e-'+k,form).innerHTML='<p class="erro-campo">'+icon('alert')+'<span>'+esc(erros[k])+'</span></p>'});
+  if(!ks.length){resumoEl.innerHTML='';return}
+  resumoEl.innerHTML=aviso('erro','<strong>'+(ks.length===1?'Corrija 1 campo para continuar:':'Corrija '+ks.length+' campos para continuar:')+'</strong><ul style="margin:.3rem 0 0;padding-left:1.2rem">'+
+    ks.map(k=>'<li><button type="button" class="mini" style="min-height:2.5rem;border-style:dashed" data-foco="'+k+'">'+esc(erros[k])+'</button></li>').join('')+'</ul>','alert');
+  const primeiro=$('#'+ks[0],form);if(primeiro)primeiro.focus();
+}
+
+/* ---------- roteamento ---------- */
+const NAV=[
+ {g:'Rotina',it:[['inicio','Início','home'],['emprestar','Emprestar','out'],['devolver','Devolver ou renovar','in'],['atrasos','Atrasos','alert']]},
+ {g:'Consultas',it:[['livros','Livros','book'],['leitores','Leitores','users'],['historico','Histórico','file']]},
+ {g:'Cadastros',it:[['novo-livro','Cadastrar livro','plus'],['novo-leitor','Cadastrar leitor','userplus'],['importar','Importar acervo','upload']]},
+ {g:'Administração',it:[['backup','Backup','archive'],['operadores','Operadores','lock',true]]}
+];
+const ROTAS={
+  'inicio':['Início',rInicio],'emprestar':['Emprestar um livro',rEmprestar],'devolver':['Devolver ou renovar',rDevolver],
+  'atrasos':['Atrasos',rAtrasos],'livros':['Livros',rLivros],'leitores':['Leitores',rLeitores],'historico':['Histórico de movimentações',rHistorico],
+  'novo-livro':['Cadastrar livro',rNovoLivro],'novo-leitor':['Cadastrar leitor',rNovoLeitor],'importar':['Importar acervo',rImportar],
+  'backup':['Backup',rBackup],'operadores':['Operadores',rOperadores]
+};
+function ir(r){if(location.hash==='#'+r)rota();else location.hash='#'+r}
+function rotaAtual(){const r=(location.hash||'').slice(1);return ROTAS[r]?r:'inicio'}
+
+function ajustesHTML(){
+  const t=document.documentElement.dataset.size,c=document.documentElement.dataset.contrast;
+  return '<div class="ajustes" role="group" aria-label="Ajustes de leitura"><span class="rot">Texto</span>'+
+    [['1','A','Texto tamanho normal'],['2','A+','Texto grande'],['3','A++','Texto muito grande']].map(x=>'<button type="button" class="mini" data-act="tamanho" data-v="'+x[0]+'" aria-label="'+x[2]+'" aria-pressed="'+(t===x[0])+'">'+x[1]+'</button>').join('')+
+    '<button type="button" class="mini" data-act="contraste" aria-pressed="'+(c==='alto')+'">Alto contraste</button></div>';
+}
+function renderLogin(msg){
+  $('#app').innerHTML='<div class="entrada"><section class="entrada-form"><div class="ajustes-wrap">'+ajustesHTML()+'</div>'+
+  '<div class="marca" style="margin-bottom:1.5rem">'+logoSVG()+'<span>Biblioteca Comunitária</span></div>'+
+  '<main id="conteudo" tabindex="-1" style="padding:0"><h1 tabindex="-1" id="h-login">Entrar no sistema</h1>'+
+  '<p class="sub" style="color:var(--muted);margin:.4rem 0 1rem">Use o seu login e a sua senha. Cada acesso fica registrado.</p>'+
+  '<form id="f-login" novalidate style="max-width:26rem"><div id="login-msg" role="alert">'+(msg?aviso('info',esc(msg)):'')+'</div>'+
+  '<label for="login">Login</label><input id="login" name="login" type="text" autocomplete="username" autocapitalize="off" spellcheck="false">'+
+  '<label for="senha">Senha</label><input id="senha" name="senha" type="password" autocomplete="current-password">'+
+  '<div class="linha-acoes"><button class="btn btn-primary" type="submit">Entrar</button></div></form></main></section>'+
+  '<aside class="entrada-lado" aria-label="Informações do protótipo"><h2>Protótipo para validação</h2>'+
+  '<p>Esta versão usa dados fictícios e funciona sem internet. Nada do que você fizer aqui será enviado a lugar nenhum.</p>'+
+  '<div><strong>Acessos de demonstração</strong><ul><li>Administradora: login <code>marcia</code>, senha <code>demo</code></li><li>Voluntário: login <code>paulo</code>, senha <code>demo</code></li></ul></div>'+
+  '<p>Dica: tudo funciona só com o teclado. Use Tab para avançar, Enter para confirmar e Esc para fechar janelas.</p></aside></div>';
+  document.title='Entrar – Biblioteca Comunitária (protótipo)';
+  $('#login').focus();
+}
+function logoSVG(){return '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="4" y="8" width="8" height="28" rx="1.5" fill="#1D44B8"/><rect x="14" y="4" width="8" height="32" rx="1.5" fill="#B42318"/><rect x="24" y="10" width="8" height="26" rx="1.5" fill="#1B6E3C" transform="rotate(8 28 36)"/><rect x="2" y="36" width="36" height="3" rx="1.5" fill="#101B33"/></svg>'}
+function montarEsqueleto(){
+  $('#app').innerHTML='<div class="app"><header class="topo"><div class="marca">'+logoSVG()+'<span>Biblioteca Comunitária</span><span class="proto">Protótipo – dados fictícios</span></div>'+
+   '<div class="topo-dir">'+ajustesHTML()+'<span class="quem">Você é <strong>'+esc(sessao.nome)+'</strong> ('+(sessao.perfil==='ADMINISTRADOR'?'administrador':'operador')+')</span>'+
+   '<button type="button" class="mini" data-act="sair" style="padding:.2rem .9rem">Sair</button></div></header>'+
+   '<nav class="rail" aria-label="Menu principal" id="nav"></nav><main id="conteudo" tabindex="-1"></main></div>';
+}
+function renderNav(){
+  const nav=$('#nav');if(!nav)return;
+  const atual=rotaAtual(),n=db.emprestimos.filter(atrasado).length;
+  nav.innerHTML=NAV.map(g=>{const itens=g.it.filter(i=>!i[3]||sessao.perfil==='ADMINISTRADOR');if(!itens.length)return'';
+    return '<h2>'+g.g+'</h2><ul>'+itens.map(i=>'<li><a href="#'+i[0]+'"'+(i[0]===atual?' aria-current="page"':'')+'>'+icon(i[2])+'<span>'+i[1]+'</span>'+
+      (i[0]==='atrasos'&&n?'<span class="cont" aria-hidden="true">'+n+'</span><span class="sr">('+plural(n,'atraso','atrasos')+')</span>':'')+'</a></li>').join('')+'</ul>'}).join('');
+}
+function rota(){
+  if(!sessao){if(!$('#f-login'))renderLogin();return}
+  if(!$('#nav'))montarEsqueleto();
+  const r=rotaAtual(),def=ROTAS[r];
+  const velho=$('#conteudo'),m=velho.cloneNode(false);velho.replaceWith(m);
+  renderNav();
+  def[1](m);
+  document.title=def[0]+' – Biblioteca Comunitária (protótipo)';
+  const h=$('h1',m);if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:false})}
+  window.scrollTo(0,0);
+}
+
+/* ---------- Início ---------- */
+function saudacao(){const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
+function rInicio(m){
+  const atr=db.emprestimos.filter(atrasado).sort((a,b)=>a.prevista.localeCompare(b.prevista));
+  const ativos=db.emprestimos.filter(e=>!e.devolucao).length;
+  const disp=db.livros.filter(b=>b.situacao==='DISPONIVEL').length;
+  m.innerHTML='<h1>'+saudacao()+', '+esc(primeiroNome(sessao.nome))+'.</h1><p class="sub">'+esc(dataLonga(hoje()))+'</p>'+
+  (atr.length?aviso('aviso','<strong>'+(atr.length===1?'1 empréstimo está atrasado.':atr.length+' empréstimos estão atrasados.')+'</strong><p><a href="#atrasos">Ver a lista de atrasos</a></p>'):'')+
+  '<div class="inicio-grid"><section class="bloco" aria-labelledby="h-acoes"><h2 id="h-acoes">O que você quer fazer?</h2><ul class="acoes">'+
+   '<li><a class="acao destaque" href="#emprestar">'+icon('out')+'<span><strong>Emprestar um livro</strong><span>Escolha o leitor e o livro. A data de devolução é calculada sozinha.</span></span></a></li>'+
+   '<li><a class="acao" href="#devolver">'+icon('in')+'<span><strong>Devolver ou renovar</strong><span>Encontre o empréstimo pelo livro ou pelo leitor.</span></span></a></li>'+
+   '<li><a class="acao" href="#livros">'+icon('book')+'<span><strong>Buscar livro</strong><span>Por título, autor ou código de tombo.</span></span></a></li>'+
+   '<li><a class="acao" href="#leitores">'+icon('users')+'<span><strong>Buscar leitor</strong><span>Por nome ou número da carteirinha.</span></span></a></li></ul></section>'+
+  '<section class="bloco" aria-labelledby="h-hoje"><h2 id="h-hoje">Situação do acervo</h2><dl class="numeros">'+
+   '<div><dt>livros emprestados</dt><dd>'+ativos+'</dd></div><div class="'+(atr.length?'alerta':'')+'"><dt>atrasados</dt><dd>'+atr.length+'</dd></div><div><dt>disponíveis</dt><dd>'+disp+'</dd></div></dl>'+
+   '<h3>Atrasos mais antigos</h3>'+(atr.length?'<ul class="lista-simples">'+atr.slice(0,3).map(e=>{const l=leitorPor(e.leitorId),b=livroPor(e.livroId);
+     return '<li><span><strong>'+esc(l.nome)+'</strong><br><span class="dica">'+esc(b.titulo)+'</span></span>'+tag(stPrazo(e))+'</li>'}).join('')+'</ul>':'<p class="vazio">Nenhum empréstimo atrasado. Tudo em dia.</p>')+
+  '</section></div>'+
+  '<details class="demo"><summary>Roteiro de demonstração (só existe no protótipo)</summary><div class="demo-in"><p>Cada botão abre uma tela já preparada com um caso real. Use na ordem da apresentação.</p><div class="demo-lista">'+
+   [['d1','Emprestar um livro disponível'],['d2','Leitor com pendência tenta emprestar'],['d3','Livro que já está emprestado'],['d4','Leitor inativo tenta emprestar'],
+    ['d5','Renovar um empréstimo'],['d6','Tentar renovar livro vencido'],['d7','Limite de 2 renovações'],['d8','Devolver livro com atraso'],['d9','Ver o histórico com data e hora'],['d10','Restaurar os dados de demonstração']]
+    .map(x=>'<button type="button" class="btn" data-act="demo" data-v="'+x[0]+'">'+esc(x[1])+'</button>').join('')+'</div></div></details>';
+}
+function rodarDemo(v){
+  const mapa={d1:{screen:'emprestar',leitorId:1,livroId:13},d2:{screen:'emprestar',leitorId:2,livroId:8},d3:{screen:'emprestar',leitorId:6,livroId:1},d4:{screen:'emprestar',leitorId:5,livroId:8},
+   d5:{screen:'devolver',empId:2},d6:{screen:'devolver',empId:4},d7:{screen:'devolver',empId:3},d8:{screen:'devolver',empId:1}};
+  if(v==='d9'){ir('historico');return}
+  if(v==='d10'){confirmar('Restaurar os dados de demonstração?','<p>Todos os empréstimos, cadastros e registros feitos agora serão apagados e o protótipo volta ao estado inicial.</p>','Restaurar','btn-perigo').then(ok=>{if(ok){db=semear();salvar();registrar('ACESSO',{det:'Dados de demonstração restaurados'});toast('Dados de demonstração restaurados.');ir('inicio');rota()}});return}
+  prefill=mapa[v];ir(mapa[v].screen);
+}
+
+/* ---------- Emprestar ---------- */
+function rEmprestar(m){
+  const st={l:null,b:null};
+  if(prefill&&prefill.screen==='emprestar'){st.l=prefill.leitorId||null;st.b=prefill.livroId||null}prefill=null;
+  m.innerHTML='<h1>Emprestar um livro</h1><p class="sub">Siga os dois passos. A data de devolução é calculada sozinha: 7 dias a partir de hoje.</p>'+
+  '<div class="duas"><div>'+
+   '<section class="passo" aria-labelledby="p1"><h2 id="p1"><span class="n" aria-hidden="true">1</span>Quem vai levar o livro?</h2>'+
+    '<label for="q-leitor" style="margin-top:.8rem">Número da carteirinha ou nome do leitor</label><input id="q-leitor" type="search" autocomplete="off" aria-describedby="d-ql" aria-controls="r-leitor">'+
+    '<p class="dica" id="d-ql">Exemplo: 1001 ou Ana. A lista abaixo se atualiza enquanto você digita.</p><ul id="r-leitor" class="lista" aria-live="polite"></ul></section>'+
+   '<section class="passo" aria-labelledby="p2"><h2 id="p2"><span class="n" aria-hidden="true">2</span>Qual livro?</h2>'+
+    '<label for="q-livro" style="margin-top:.8rem">Código de tombo, título ou autor</label><input id="q-livro" type="search" autocomplete="off" aria-describedby="d-qb" aria-controls="r-livro">'+
+    '<p class="dica" id="d-qb">Exemplo: 0113 ou Quixote.</p><ul id="r-livro" class="lista" aria-live="polite"></ul></section></div>'+
+  '<div class="lateral"><div id="ficha-e"></div><div id="bloq" role="alert"></div>'+
+   '<div class="linha-acoes" style="margin-top:0"><button class="btn btn-primary" type="button" id="b-conf" aria-disabled="true" aria-describedby="porque">'+icon('check')+'Registrar empréstimo</button><button class="btn" type="button" id="b-lim">Limpar</button></div>'+
+   '<p class="dica" id="porque" style="margin-top:-.4rem"></p></div></div>';
+  const ql=$('#q-leitor',m),qb=$('#q-livro',m);
+  const listaL=()=>{const q=norm(ql.value);if(!q)return[];return db.leitores.filter(l=>norm(l.nome).includes(q)||l.carteirinha.includes(q)||norm(l.doc||'').includes(q)).slice(0,6)};
+  const listaB=()=>{const q=norm(qb.value);if(!q)return[];return db.livros.filter(b=>b.tombo.includes(q)||norm(b.titulo).includes(q)||norm(b.autor).includes(q)).slice(0,6)};
+  function upd(){
+    const l=st.l?leitorPor(st.l):null,b=st.b?livroPor(st.b):null;
+    const rl=listaL(),rb=listaB();
+    $('#r-leitor',m).innerHTML=(ql.value&&!rl.length)?'<li class="vazio">Nenhum leitor encontrado. Confira o número ou o nome.</li>':rl.map(x=>'<li><button type="button" class="item" data-leitor="'+x.id+'" aria-pressed="'+(st.l===x.id)+'"><span class="t">'+esc(x.nome)+'</span><span class="s">Carteirinha '+esc(x.carteirinha)+'</span>'+tag(stLeitor(x))+'</button></li>').join('');
+    $('#r-livro',m).innerHTML=(qb.value&&!rb.length)?'<li class="vazio">Nenhum livro encontrado. Confira o código ou o título.</li>':rb.map(x=>'<li><button type="button" class="item" data-livro="'+x.id+'" aria-pressed="'+(st.b===x.id)+'"><span class="t">'+esc(x.titulo)+'</span><span class="s">'+esc(x.autor)+' · tombo '+esc(x.tombo)+'</span>'+tag(stLivro(x))+'</button></li>').join('');
+    const bl=bloqueiosEmprestimo(l,b);
+    $('#bloq',m).innerHTML=bl.map(h=>aviso('erro',h)).join('');
+    $('#ficha-e',m).innerHTML=ficha({leitor:l&&l.nome,livro:b&&(b.titulo+' (tombo '+b.tombo+')'),saida:hoje(),prevista:(l&&b&&!bl.length)?addDias(hoje(),7):null});
+    const pronto=l&&b&&!bl.length,btn=$('#b-conf',m);
+    btn.setAttribute('aria-disabled',pronto?'false':'true');
+    $('#porque',m).textContent=pronto?'Tudo certo. Confira a ficha e registre.':(bl.length?'Resolva o aviso em vermelho para continuar.':(!l&&!b?'Escolha o leitor e o livro para continuar.':!l?'Falta escolher o leitor.':'Falta escolher o livro.'));
+  }
+  ql.addEventListener('input',upd);qb.addEventListener('input',upd);
+  m.addEventListener('click',ev=>{
+    const bl=ev.target.closest('[data-leitor]'),bb=ev.target.closest('[data-livro]');
+    if(bl){st.l=Number(bl.dataset.leitor);upd();$('[data-leitor="'+st.l+'"]',m).focus()}
+    if(bb){st.b=Number(bb.dataset.livro);upd();$('[data-livro="'+st.b+'"]',m).focus()}
+    if(ev.target.closest('#b-lim')){st.l=st.b=null;ql.value=qb.value='';upd();ql.focus()}
+    if(ev.target.closest('#b-conf')&&$('#b-conf',m).getAttribute('aria-disabled')==='false'){concluir()}
+  });
+  async function concluir(){
+    const l=leitorPor(st.l),b=livroPor(st.b),prev=addDias(hoje(),7);
+    const ok=await confirmar('Registrar este empréstimo?','<p><strong>'+esc(b.titulo)+'</strong> (tombo '+esc(b.tombo)+') será emprestado a <strong>'+esc(l.nome)+'</strong>.</p><p>Devolução até <strong>'+fmtD(prev)+'</strong> ('+diaSemana(prev)+').</p>','Registrar empréstimo');
+    if(!ok)return;
+    const e=fazerEmprestimo(l,b);renderNav();
+    m.innerHTML='<h1>Empréstimo registrado</h1>'+aviso('ok','<strong>'+esc(primeiroNome(l.nome))+' pode levar o livro.</strong><p>Lembre o leitor da data de devolução.</p>','status')+
+      '<div style="max-width:30rem;margin-top:1.5rem">'+ficha({titulo:'Ficha de empréstimo',leitor:l.nome,livro:b.titulo+' (tombo '+b.tombo+')',saida:e.saida,prevista:e.prevista,renov:0})+'</div>'+
+      '<div class="linha-acoes"><button class="btn btn-primary" type="button" data-act="outro-emp">Emprestar outro livro</button><a class="btn" href="#inicio">Voltar ao início</a></div>';
+    $('h1',m).focus();toast('Empréstimo registrado para '+l.nome+'.');
+  }
+  upd();
+  if(st.l){const l=leitorPor(st.l);ql.value=l.nome}if(st.b){const b=livroPor(st.b);qb.value=b.titulo}
+  upd();
+}
+
+/* ---------- Devolver ou renovar ---------- */
+function rDevolver(m){
+  let sel=null;
+  if(prefill&&prefill.screen==='devolver'){sel=prefill.empId}prefill=null;
+  m.innerHTML='<h1>Devolver ou renovar</h1><p class="sub">Encontre o empréstimo pelo livro ou pelo leitor. Depois escolha renovar por 7 dias ou registrar a devolução.</p>'+
+  '<div class="duas"><section class="passo" aria-labelledby="p-b"><h2 id="p-b">Empréstimos em andamento</h2>'+
+   '<label for="q-emp" style="margin-top:.8rem">Código de tombo, título, nome ou carteirinha</label><input id="q-emp" type="search" autocomplete="off" aria-describedby="d-qe" aria-controls="r-emp">'+
+   '<p class="dica" id="d-qe">Os atrasados aparecem primeiro. Deixe em branco para ver todos.</p><ul id="r-emp" class="lista" aria-live="polite"></ul></section>'+
+  '<div class="lateral" id="det" aria-live="polite"></div></div>';
+  const q=$('#q-emp',m);
+  function lista(){
+    const t=norm(q.value);
+    return db.emprestimos.filter(e=>!e.devolucao).filter(e=>{if(!t)return true;const l=leitorPor(e.leitorId),b=livroPor(e.livroId);return norm(l.nome).includes(t)||l.carteirinha.includes(t)||b.tombo.includes(t)||norm(b.titulo).includes(t)})
+      .sort((a,b)=>(atrasado(b)-atrasado(a))||a.prevista.localeCompare(b.prevista));
+  }
+  function upd(){
+    const ls=lista();
+    $('#r-emp',m).innerHTML=ls.length?ls.map(e=>{const l=leitorPor(e.leitorId),b=livroPor(e.livroId);
+      return '<li><button type="button" class="item" data-emp="'+e.id+'" aria-pressed="'+(sel===e.id)+'"><span class="t">'+esc(b.titulo)+'</span><span class="s">'+esc(l.nome)+' · tombo '+esc(b.tombo)+'</span>'+tag(stPrazo(e))+'</button></li>'}).join(''):
+      '<li class="vazio">'+(q.value?'Nenhum empréstimo em andamento encontrado para essa busca.':'Nenhum livro está emprestado agora.')+'</li>';
+    det();
+  }
+  function det(msgHTML){
+    const box=$('#det',m);
+    const e=sel?db.emprestimos.find(x=>x.id===sel):null;
+    if(!e){box.innerHTML=(msgHTML||'')+'<div class="ficha"><h3>Escolha um empréstimo</h3><p class="dica" style="margin:0">Os detalhes e as ações aparecem aqui.</p></div>';return}
+    const l=leitorPor(e.leitorId),b=livroPor(e.livroId),motivo=checarRenovacao(e),pr=stPrazo(e);
+    box.innerHTML=(msgHTML||'')+ficha({titulo:'Ficha de empréstimo',leitor:l.nome,livro:b.titulo+' (tombo '+b.tombo+')',saida:e.saida,prevista:e.prevista,atraso:atrasado(e),renov:e.renov})+
+     '<div>'+tag(pr)+'</div>'+
+     (atrasado(e)?aviso('aviso','<strong>Este livro está atrasado.</strong><p>Ao registrar a devolução, a pendência de '+esc(primeiroNome(l.nome))+' termina.</p>'):'')+
+     '<div class="linha-acoes" style="margin-top:0"><button type="button" class="btn" data-act="renovar" aria-disabled="'+(motivo?'true':'false')+'"'+(motivo?' aria-describedby="m-ren"':'')+'>'+icon('renew')+'Renovar por 7 dias</button>'+
+     '<button type="button" class="btn btn-primary" data-act="devolver-livro">'+icon('in')+'Registrar devolução</button></div>'+
+     (motivo?'<p class="erro-campo" id="m-ren" style="margin-top:-.2rem">'+icon('alert')+'<span>'+esc(motivo)+'</span></p>':'');
+  }
+  q.addEventListener('input',upd);
+  m.addEventListener('click',async ev=>{
+    const it=ev.target.closest('[data-emp]');
+    if(it){sel=Number(it.dataset.emp);upd();$('[data-emp="'+sel+'"]',m).focus();return}
+    const a=ev.target.closest('[data-act]');if(!a||!sel)return;
+    const e=db.emprestimos.find(x=>x.id===sel),l=leitorPor(e.leitorId),b=livroPor(e.livroId);
+    if(a.dataset.act==='renovar'){
+      if(a.getAttribute('aria-disabled')==='true'){$('#m-ren',m).scrollIntoView({block:'nearest'});return}
+      const nova=addDias(e.prevista,7);
+      const ok=await confirmar('Renovar por mais 7 dias?','<p><strong>'+esc(b.titulo)+'</strong>, com '+esc(l.nome)+'.</p><p>A nova data de devolução será <strong>'+fmtD(nova)+'</strong> ('+diaSemana(nova)+'). Esta será a renovação '+(e.renov+1)+' de 2.</p>','Renovar');
+      if(!ok)return;
+      fazerRenovacao(e);renderNav();upd();toast('Empréstimo renovado. Nova data: '+fmtD(e.prevista)+'.');
+    }
+    if(a.dataset.act==='devolver-livro'){
+      const ok=await confirmar('Registrar a devolução?','<p><strong>'+esc(b.titulo)+'</strong> volta para a estante.</p>'+(atrasado(e)?'<p>O livro estava atrasado há '+plural(diasAtraso(e),'dia','dias')+'. A pendência de '+esc(l.nome)+' termina.</p>':''),'Registrar devolução');
+      if(!ok)return;
+      const atr=atrasado(e);fazerDevolucao(e);renderNav();sel=null;upd();
+      det(aviso('ok','<strong>Devolução registrada.</strong><p>“'+esc(b.titulo)+'” está disponível. '+esc(primeiroNome(l.nome))+(atr?' não tem mais pendência e já pode pegar outro livro.':' pode pegar outro livro quando quiser.')+'</p>','status'));
+      toast('Devolução registrada: '+b.titulo+'.');
+    }
+  });
+  upd();
+}
+
+/* ---------- Atrasos ---------- */
+function rAtrasos(m){
+  const atr=db.emprestimos.filter(atrasado).sort((a,b)=>a.prevista.localeCompare(b.prevista));
+  m.innerHTML='<h1>Atrasos</h1><p class="sub">Livros que passaram da data de devolução. Não há multa: o leitor só fica sem poder pegar outro livro até devolver.</p>'+
+  (atr.length?'<p class="contagem" role="status">'+plural(atr.length,'empréstimo atrasado','empréstimos atrasados')+'.</p><div class="rolagem" role="region" aria-label="Tabela de atrasos" tabindex="0"><table><caption class="sr">Empréstimos atrasados</caption><thead><tr><th scope="col">Leitor</th><th scope="col">Contato</th><th scope="col">Livro</th><th scope="col">Devolver até</th><th scope="col">Atraso</th><th scope="col">Ação</th></tr></thead><tbody>'+
+   atr.map(e=>{const l=leitorPor(e.leitorId),b=livroPor(e.livroId);return '<tr><th scope="row" style="border-bottom:1px solid var(--line);white-space:normal">'+esc(l.nome)+'<br><span class="dica">Carteirinha '+esc(l.carteirinha)+'</span></th><td>'+esc(l.tel||'—')+'</td><td>'+esc(b.titulo)+'<br><span class="dica">tombo '+esc(b.tombo)+'</span></td><td>'+fmtD(e.prevista)+'</td><td>'+tag(stPrazo(e))+'</td><td><button type="button" class="btn" data-act="ir-devolver" data-v="'+e.id+'">Registrar devolução</button></td></tr>'}).join('')+'</tbody></table></div>':
+   aviso('ok','<strong>Nenhum empréstimo atrasado.</strong><p>Tudo em dia.</p>'));
+}
+
+/* ---------- Livros ---------- */
+function rLivros(m){
+  m.innerHTML='<div class="cab"><div><h1>Livros</h1><p class="sub">Busque pelo código de tombo, título, autor ou categoria.</p></div><a class="btn btn-primary" href="#novo-livro">'+icon('plus')+'Cadastrar livro</a></div>'+
+  '<div class="filtros"><div><label for="q-l">Buscar</label><input id="q-l" type="search" autocomplete="off"></div><div style="flex:0 1 14rem"><label for="f-sit">Situação</label><select id="f-sit"><option value="">Todas</option><option value="DISPONIVEL">Disponível</option><option value="EMPRESTADO">Emprestado</option><option value="INATIVO">Inativo</option></select></div></div>'+
+  '<p class="contagem" id="cont-l" role="status"></p><div class="rolagem" role="region" aria-label="Tabela de livros" tabindex="0"><table><caption class="sr">Livros do acervo</caption><thead><tr><th scope="col">Tombo</th><th scope="col">Título</th><th scope="col">Autor</th><th scope="col">Categoria</th><th scope="col">Situação</th><th scope="col">Ação</th></tr></thead><tbody id="tb-l"></tbody></table></div>';
+  const q=$('#q-l',m),f=$('#f-sit',m);
+  function upd(){
+    const t=norm(q.value),ls=db.livros.filter(b=>(!t||b.tombo.includes(t)||norm(b.titulo).includes(t)||norm(b.autor).includes(t)||norm(b.categoria).includes(t))&&(!f.value||b.situacao===f.value)).sort((a,b)=>a.tombo.localeCompare(b.tombo));
+    $('#cont-l',m).textContent=ls.length===0?'Nenhum livro encontrado.':plural(ls.length,'livro encontrado','livros encontrados')+'.';
+    $('#tb-l',m).innerHTML=ls.map(b=>'<tr><td>'+esc(b.tombo)+'</td><th scope="row" style="white-space:normal;border-bottom:1px solid var(--line)">'+esc(b.titulo)+'</th><td>'+esc(b.autor)+'</td><td>'+esc(b.categoria||'—')+'</td><td>'+tag(stLivro(b))+'</td><td><button type="button" class="btn" data-act="det-livro" data-v="'+b.id+'" aria-label="Detalhes de '+esc(b.titulo)+'">Detalhes</button></td></tr>').join('');
+  }
+  q.addEventListener('input',upd);f.addEventListener('change',upd);upd();
+}
+async function detalheLivro(id){
+  const b=livroPor(id),hs=db.emprestimos.filter(e=>e.livroId===id).sort((a,c)=>c.saida.localeCompare(a.saida));
+  const corpo='<dl class="dados"><dt>Tombo</dt><dd>'+esc(b.tombo)+'</dd><dt>Autor</dt><dd>'+esc(b.autor)+'</dd><dt>Editora</dt><dd>'+esc(b.editora||'—')+'</dd><dt>Ano</dt><dd>'+esc(b.ano||'—')+'</dd><dt>Categoria</dt><dd>'+esc(b.categoria||'—')+'</dd><dt>Situação</dt><dd>'+tag(stLivro(b))+'</dd></dl>'+
+    '<h3>Empréstimos deste livro</h3>'+(hs.length?'<ul class="hist">'+hs.map(e=>'<li>'+esc(leitorPor(e.leitorId).nome)+': '+fmtD(e.saida)+' a '+(e.devolucao?fmtD(e.devolucao):'<strong>em andamento</strong>')+'</li>').join('')+'</ul>':'<p class="dica">Este livro ainda não foi emprestado.</p>');
+  const bt=[{rotulo:'Fechar',valor:'fechar'}];
+  if(b.situacao==='DISPONIVEL')bt.push({rotulo:'Inativar livro',valor:'inativar',cls:'btn-perigo'});
+  if(b.situacao==='INATIVO')bt.push({rotulo:'Reativar livro',valor:'reativar',cls:'btn-primary'});
+  const r=await dialogo(b.titulo,corpo+(b.situacao==='EMPRESTADO'?'<p class="dica" style="margin-top:.8rem">Para inativar este livro, primeiro registre a devolução.</p>':''),bt);
+  if(r==='inativar'&&await confirmar('Inativar este livro?','<p><strong>'+esc(b.titulo)+'</strong> sai de circulação e não poderá ser emprestado. O histórico é mantido.</p>','Inativar livro','btn-perigo')){b.situacao='INATIVO';salvar();toast('Livro inativado.');rota()}
+  if(r==='reativar'){b.situacao='DISPONIVEL';salvar();toast('Livro reativado.');rota()}
+}
+
+/* ---------- Leitores ---------- */
+function rLeitores(m){
+  m.innerHTML='<div class="cab"><div><h1>Leitores</h1><p class="sub">Busque pelo número da carteirinha, nome ou documento.</p></div><a class="btn btn-primary" href="#novo-leitor">'+icon('userplus')+'Cadastrar leitor</a></div>'+
+  '<div class="filtros"><div><label for="q-r">Buscar</label><input id="q-r" type="search" autocomplete="off"></div></div><p class="contagem" id="cont-r" role="status"></p>'+
+  '<div class="rolagem" role="region" aria-label="Tabela de leitores" tabindex="0"><table><caption class="sr">Leitores cadastrados</caption><thead><tr><th scope="col">Carteirinha</th><th scope="col">Nome</th><th scope="col">Telefone</th><th scope="col">Situação</th><th scope="col">Ação</th></tr></thead><tbody id="tb-r"></tbody></table></div>';
+  const q=$('#q-r',m);
+  function upd(){
+    const t=norm(q.value),ls=db.leitores.filter(l=>!t||norm(l.nome).includes(t)||l.carteirinha.includes(t)||norm(l.doc||'').includes(t)).sort((a,b)=>a.carteirinha.localeCompare(b.carteirinha));
+    $('#cont-r',m).textContent=ls.length===0?'Nenhum leitor encontrado.':plural(ls.length,'leitor encontrado','leitores encontrados')+'.';
+    $('#tb-r',m).innerHTML=ls.map(l=>'<tr><td>'+esc(l.carteirinha)+'</td><th scope="row" style="white-space:normal;border-bottom:1px solid var(--line)">'+esc(l.nome)+'</th><td>'+esc(l.tel||'—')+'</td><td>'+tag(stLeitor(l))+'</td><td><button type="button" class="btn" data-act="det-leitor" data-v="'+l.id+'" aria-label="Detalhes de '+esc(l.nome)+'">Detalhes</button></td></tr>').join('');
+  }
+  q.addEventListener('input',upd);upd();
+}
+async function detalheLeitor(id){
+  const l=leitorPor(id),hs=db.emprestimos.filter(e=>e.leitorId===id).sort((a,c)=>c.saida.localeCompare(a.saida)),at=empAtivoDoLeitor(id);
+  const menor=idade(l.nasc)<18;
+  let corpo='<dl class="dados"><dt>Carteirinha</dt><dd>'+esc(l.carteirinha)+'</dd><dt>Inscrição</dt><dd>'+fmtD(l.inscricao)+'</dd><dt>Nascimento</dt><dd>'+fmtD(l.nasc)+' ('+idade(l.nasc)+' anos)</dd>'+
+   (menor?'<dt>Responsável</dt><dd>'+esc(l.resp||'—')+'</dd>':'')+'<dt>Documento</dt><dd>'+esc(l.doc||'—')+'</dd><dt>Telefone</dt><dd>'+esc(l.tel||'—')+'</dd><dt>Endereço</dt><dd>'+esc([l.end,l.num,l.bairro,l.comp].filter(Boolean).join(', ')||'—')+'</dd><dt>Situação</dt><dd>'+tag(stLeitor(l))+'</dd></dl>';
+  if(at){const b=livroPor(at.livroId);corpo+=aviso(atrasado(at)?'erro':'info','<strong>Com o livro “'+esc(b.titulo)+'”</strong><p>Devolver até '+fmtD(at.prevista)+'. '+esc(stPrazo(at).t)+'.</p>')}
+  corpo+='<h3>Histórico de empréstimos</h3>'+(hs.length?'<ul class="hist">'+hs.map(e=>'<li>'+esc(livroPor(e.livroId).titulo)+': '+fmtD(e.saida)+' a '+(e.devolucao?fmtD(e.devolucao):'<strong>em andamento</strong>')+'</li>').join('')+'</ul>':'<p class="dica">Este leitor ainda não pegou livros.</p>');
+  const bt=[{rotulo:'Fechar',valor:'fechar'}];
+  if(l.ativo&&!at)bt.push({rotulo:'Inativar leitor',valor:'inativar',cls:'btn-perigo'});
+  if(!l.ativo)bt.push({rotulo:'Reativar leitor',valor:'reativar',cls:'btn-primary'});
+  const r=await dialogo(l.nome,corpo+(l.ativo&&at?'<p class="dica" style="margin-top:.8rem">Para inativar este leitor, primeiro registre a devolução do livro.</p>':''),bt);
+  if(r==='inativar'&&await confirmar('Inativar este leitor?','<p><strong>'+esc(l.nome)+'</strong> não poderá pegar livros. O histórico é mantido.</p>','Inativar leitor','btn-perigo')){l.ativo=0;salvar();toast('Leitor inativado.');rota()}
+  if(r==='reativar'){l.ativo=1;salvar();toast('Leitor reativado.');rota()}
+}
+
+/* ---------- Histórico ---------- */
+function rHistorico(m){
+  const t=hoje();
+  m.innerHTML='<h1>Histórico de movimentações</h1><p class="sub">Registro de tudo o que foi feito no sistema, com data, hora e quem fez. Nenhum registro pode ser alterado ou apagado.</p>'+
+  '<div class="filtros"><div style="flex:0 1 11rem"><label for="h-de">De</label><input id="h-de" type="date" value="'+addDias(t,-45)+'"></div><div style="flex:0 1 11rem"><label for="h-ate">Até</label><input id="h-ate" type="date" value="'+t+'"></div>'+
+  '<div><label for="h-tipo">Tipo de operação</label><select id="h-tipo"><option value="">Todas</option>'+Object.keys(TIPOS).map(k=>'<option value="'+k+'">'+TIPOS[k]+'</option>').join('')+'</select></div>'+
+  '<div><label for="h-op">Operador</label><select id="h-op"><option value="">Todos</option>'+db.operadores.map(o=>'<option value="'+o.id+'">'+esc(o.nome)+'</option>').join('')+'</select></div>'+
+  '<div><label for="h-leitor">Leitor (nome ou carteirinha)</label><input id="h-leitor" type="search" autocomplete="off"></div>'+
+  '<div style="flex:0 1 14rem"><label for="h-ord">Ordem</label><select id="h-ord"><option value="asc">Mais antigas primeiro</option><option value="desc">Mais recentes primeiro</option></select></div></div>'+
+  '<label class="check"><input type="checkbox" id="h-anon"> Mostrar só o primeiro nome e a inicial do sobrenome dos leitores</label>'+
+  '<p class="contagem" id="h-cont" role="status"></p><div class="rolagem" role="region" aria-label="Tabela do histórico" tabindex="0"><table><caption class="sr">Histórico de movimentações</caption><thead><tr><th scope="col">Data e hora</th><th scope="col">Ação</th><th scope="col">Leitor</th><th scope="col">Livro</th><th scope="col">Operador</th><th scope="col">Detalhe</th></tr></thead><tbody id="h-tb"></tbody></table></div>'+
+  '<div class="linha-acoes"><button type="button" class="btn" id="h-csv">Copiar como planilha (CSV)</button><span class="dica" style="margin:0">Na versão final: imprimir e salvar em arquivo.</span></div><div id="h-csv-area"></div>'+
+  '<p class="dica" style="margin-top:1rem" id="h-rod"></p>';
+  const g=id=>$('#'+id,m);
+  let linhas=[];
+  function upd(){
+    const de=g('h-de').value,ate=g('h-ate').value,tp=g('h-tipo').value,op=g('h-op').value,q=norm(g('h-leitor').value),an=g('h-anon').checked,asc=g('h-ord').value==='asc';
+    linhas=db.movs.filter(x=>(!de||x.dh.slice(0,10)>=de)&&(!ate||x.dh.slice(0,10)<=ate)&&(!tp||x.tipo===tp)&&(!op||String(x.opId)===op)&&(!q||(x.leitorId&&(norm(leitorPor(x.leitorId).nome).includes(q)||leitorPor(x.leitorId).carteirinha.includes(q)))))
+      .sort((a,b)=>asc?a.dh.localeCompare(b.dh):b.dh.localeCompare(a.dh)).map(x=>({
+        dh:fmtDH(x.dh),tipo:TIPOS[x.tipo],leitor:x.leitorId?(an?iniciais(leitorPor(x.leitorId).nome):leitorPor(x.leitorId).nome):'',
+        livro:x.livroId?livroPor(x.livroId).titulo+' (tombo '+livroPor(x.livroId).tombo+')':'',op:opPor(x.opId)?opPor(x.opId).nome:'',det:x.det}));
+    g('h-cont').textContent=linhas.length?plural(linhas.length,'movimentação encontrada','movimentações encontradas')+'.':'Nenhuma movimentação neste período ou filtro.';
+    g('h-tb').innerHTML=linhas.map(r=>'<tr><td style="white-space:nowrap">'+r.dh+'</td><td>'+esc(r.tipo)+'</td><td>'+esc(r.leitor||'—')+'</td><td>'+esc(r.livro||'—')+'</td><td>'+esc(r.op)+'</td><td>'+esc(r.det||'—')+'</td></tr>').join('');
+    g('h-rod').textContent='Relatório gerado em '+fmtDH(agora())+' por '+sessao.nome+'.';
+  }
+  $$('input,select',m).forEach(el=>el.addEventListener('input',upd));
+  g('h-csv').addEventListener('click',async()=>{
+    const csv=['Data e hora;Ação;Leitor;Livro;Operador;Detalhe'].concat(linhas.map(r=>[r.dh,r.tipo,r.leitor,r.livro,r.op,r.det].map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';'))).join('\n')+'\n# Gerado em '+fmtDH(agora())+' por '+sessao.nome;
+    try{await navigator.clipboard.writeText(csv);g('h-csv-area').innerHTML=aviso('ok','<strong>Planilha copiada.</strong><p>Cole em uma planilha (Excel ou similar).</p>','status')}
+    catch(e){g('h-csv-area').innerHTML=aviso('info','<strong>Não foi possível copiar automaticamente.</strong><p>Selecione o texto abaixo e copie com Ctrl+C.</p>')+'<label for="h-csv-t">Texto da planilha</label><textarea id="h-csv-t" readonly>'+esc(csv)+'</textarea>';const t=g('h-csv-t');t.focus();t.select()}
+  });
+  upd();
+}
+
+/* ---------- Cadastros ---------- */
+function rNovoLivro(m){
+  m.innerHTML='<h1>Cadastrar livro</h1><p class="sub">Use o código de tombo que já está colado no livro. Cada exemplar é um cadastro.</p>'+
+  '<form id="f-livro" novalidate style="max-width:46rem"><div id="resumo"></div><div class="grade2">'+
+   campo('tombo','Código de tombo',{req:1,dica:'Exemplo: 0116. Não pode repetir.',cls:''})+campo('ano','Ano de publicação',{inputmode:'numeric',dica:'Exemplo: 1899.'})+
+   '</div>'+campo('titulo','Título',{req:1})+campo('autor','Autor',{req:1})+'<div class="grade2">'+campo('editora','Editora')+campo('categoria','Categoria',{list:'cats',dica:'Escolha da lista ou digite outra.'})+'</div>'+
+   '<datalist id="cats"><option>Romance</option><option>Contos</option><option>Infantojuvenil</option><option>Clássicos</option><option>Didático</option><option>Poesia</option></datalist>'+
+   '<div class="linha-acoes"><button class="btn btn-primary" type="submit">Salvar livro</button><a class="btn" href="#livros">Cancelar</a></div></form>';
+  $('#f-livro',m).addEventListener('submit',ev=>{
+    ev.preventDefault();const f=ev.target,v=id=>f.elements[id].value.trim(),er={};
+    if(!v('tombo'))er.tombo='Informe o código de tombo.';else if(db.livros.some(b=>b.tombo===v('tombo')))er.tombo='Este código de tombo já está cadastrado.';
+    if(!v('titulo'))er.titulo='Informe o título.';if(!v('autor'))er.autor='Informe o autor.';
+    if(v('ano')&&!/^\d{3,4}$/.test(v('ano')))er.ano='Digite o ano só com números, por exemplo 1899.';
+    mostrarErros(f,er,$('#resumo',m));if(Object.keys(er).length)return;
+    const b={id:db.seq.livro++,tombo:v('tombo'),titulo:v('titulo'),autor:v('autor'),editora:v('editora'),ano:v('ano')?Number(v('ano')):'',categoria:v('categoria'),situacao:'DISPONIVEL',criado:hoje()};
+    db.livros.push(b);registrar('CADASTRO_LIVRO',{livroId:b.id,det:'Tombo '+b.tombo});
+    toast('Livro cadastrado: '+b.titulo+'.');rota();
+  });
+}
+function rNovoLeitor(m){
+  const prox=String(Math.max.apply(null,db.leitores.map(l=>Number(l.carteirinha)||0))+1);
+  m.innerHTML='<h1>Cadastrar leitor</h1><p class="sub">Os campos seguem a ficha de papel. Peça só o que for necessário.</p>'+
+  '<form id="f-leitor" novalidate style="max-width:50rem"><div id="resumo"></div><div class="grade3">'+campo('carteirinha','Número da carteirinha',{req:1,valor:prox,dica:'Sugestão de número livre.'})+
+   campo('inscricao','Data de inscrição',{req:1,tipo:'date',valor:hoje()})+campo('nasc','Data de nascimento',{req:1,tipo:'date'})+'</div>'+
+   campo('nome','Nome completo',{req:1,ac:'off'})+'<div class="grade2">'+campo('doc','RG ou CPF',{dica:'Crianças podem não ter.'})+campo('tel','Telefone ou WhatsApp',{tipo:'text',inputmode:'tel',dica:'Exemplo: (11) 91234-5678.'})+'</div>'+
+   '<div id="bl-resp">'+campo('resp','Nome do responsável',{dica:'Obrigatório para menores de 18 anos.'})+'</div>'+
+   '<div class="grade3">'+campo('end','Endereço')+campo('num','Número')+campo('comp','Complemento')+'</div>'+campo('bairro','Bairro')+
+   '<div class="linha-acoes"><button class="btn btn-primary" type="submit">Salvar leitor</button><a class="btn" href="#leitores">Cancelar</a></div></form>';
+  const f=$('#f-leitor',m);
+  f.elements.nasc.addEventListener('input',()=>{const n=f.elements.nasc.value,d=$('#d-resp',m);
+    if(!n){d.textContent='Obrigatório para menores de 18 anos.';return}
+    const i=idade(n);d.textContent=i<18?'Leitor com '+i+' anos: informe o responsável.':'Leitor com '+i+' anos: responsável não é necessário.'});
+  f.addEventListener('submit',ev=>{
+    ev.preventDefault();const v=id=>f.elements[id].value.trim(),er={};
+    if(!v('carteirinha'))er.carteirinha='Informe o número da carteirinha.';else if(db.leitores.some(l=>l.carteirinha===v('carteirinha')))er.carteirinha='Esta carteirinha já pertence a outro leitor.';
+    if(!v('inscricao'))er.inscricao='Informe a data de inscrição.';
+    if(!v('nome'))er.nome='Informe o nome completo.';
+    if(!v('nasc'))er.nasc='Informe a data de nascimento.';else if(v('nasc')>hoje())er.nasc='A data de nascimento não pode ser no futuro.';
+    else if(idade(v('nasc'))<18&&!v('resp'))er.resp='Leitor menor de 18 anos: informe o nome do responsável.';
+    mostrarErros(f,er,$('#resumo',m));if(Object.keys(er).length)return;
+    const l={id:db.seq.leitor++,carteirinha:v('carteirinha'),inscricao:v('inscricao'),nome:v('nome'),nasc:v('nasc'),doc:v('doc'),resp:v('resp'),tel:v('tel'),end:v('end'),num:v('num'),bairro:v('bairro'),comp:v('comp'),ativo:1};
+    db.leitores.push(l);registrar('CADASTRO_USUARIO',{leitorId:l.id,det:'Carteirinha '+l.carteirinha});
+    toast('Leitor cadastrado: '+l.nome+'.');rota();
+  });
+}
+
+/* ---------- Importar acervo ---------- */
+const CSV_EX='tombo;titulo;autor;editora;ano;categoria\n0201;Triste Fim de Policarpo Quaresma;Lima Barreto;Ática;1915;Romance\n0202;Macunaíma;Mário de Andrade;Agir;1928;Romance\n0203;Pai contra Mãe;Machado de Assis;Ática;1906;Contos\n0101;Dom Casmurro;Machado de Assis;Ática;1899;Romance\n0204;Livro sem autor;;Ática;1900;Romance\n0205;Livro com ano inválido;Autor Exemplo;Ática;19x0;Romance\n0201;Tombo repetido no arquivo;Autor Exemplo;Ática;2000;Romance';
+function partirLinha(l,sep){const o=[];let c='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'){if(l[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===sep){o.push(c);c=''}else c+=ch}o.push(c);return o.map(s=>s.trim())}
+function validarCSV(txt){
+  const ls=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim()!=='');
+  if(!ls.length)return{erroGeral:'O texto está vazio. Cole o conteúdo do arquivo CSV.'};
+  const sep=ls[0].split(';').length>=ls[0].split(',').length?';':',';
+  const cab=partirLinha(ls[0],sep).map(norm),idx=n=>cab.indexOf(n);
+  const ix={tombo:idx('tombo'),titulo:idx('titulo'),autor:idx('autor'),editora:idx('editora'),ano:idx('ano'),categoria:idx('categoria')};
+  if(ix.tombo<0||ix.titulo<0||ix.autor<0)return{erroGeral:'A primeira linha precisa ter as colunas tombo, titulo e autor. Use o modelo.'};
+  const vistos={},validos=[],erros=[];
+  ls.slice(1).forEach((l,i)=>{
+    const c=partirLinha(l,sep),n=i+2,g=k=>ix[k]>=0?(c[ix[k]]||''):'',er=[];
+    const tb=g('tombo');
+    if(!tb)er.push('tombo vazio');if(!g('titulo'))er.push('título vazio');if(!g('autor'))er.push('autor vazio');
+    if(g('ano')&&!/^\d{3,4}$/.test(g('ano')))er.push('ano inválido ("'+g('ano')+'")');
+    if(tb&&vistos[tb])er.push('tombo repetido no arquivo (já aparece na linha '+vistos[tb]+')');
+    else if(tb&&db.livros.some(b=>b.tombo===tb))er.push('tombo já cadastrado no acervo');
+    if(tb&&!vistos[tb])vistos[tb]=n;
+    if(er.length)erros.push({n,tombo:tb,titulo:g('titulo'),motivo:er.join('; ')});
+    else validos.push({tombo:tb,titulo:g('titulo'),autor:g('autor'),editora:g('editora'),ano:g('ano')?Number(g('ano')):'',categoria:g('categoria')});
+  });
+  return{validos,erros,total:ls.length-1};
+}
+function rImportar(m){
+  let res=null;
+  m.innerHTML='<h1>Importar acervo</h1><p class="sub">Cadastre vários livros de uma vez a partir de uma planilha em CSV. O sistema confere tudo antes de gravar.</p>'+
+  aviso('info','<strong>Antes de importar, faça um backup.</strong><p>Assim você pode voltar atrás se algo sair diferente do esperado.</p>')+
+  '<div style="max-width:60rem"><label for="csv">Conteúdo do arquivo CSV</label><textarea id="csv" aria-describedby="d-csv" spellcheck="false">'+esc(CSV_EX)+'</textarea>'+
+  '<p class="dica" id="d-csv">Na versão final, você escolhe o arquivo no computador. Aqui, o exemplo abaixo já vem preenchido, com alguns erros de propósito.</p>'+
+  '<div class="linha-acoes"><button type="button" class="btn btn-primary" id="b-val">Conferir arquivo</button><button type="button" class="btn" id="b-modelo">Copiar modelo de planilha</button></div><div id="imp-res" role="region" aria-live="polite"></div></div>';
+  const out=$('#imp-res',m);
+  $('#b-modelo',m).addEventListener('click',async()=>{try{await navigator.clipboard.writeText('tombo;titulo;autor;editora;ano;categoria\n0300;Exemplo de título;Nome do autor;Editora;2000;Romance');toast('Modelo copiado. Cole em uma planilha.')}catch(e){$('#csv',m).value='tombo;titulo;autor;editora;ano;categoria\n0300;Exemplo de título;Nome do autor;Editora;2000;Romance';toast('Modelo colocado na caixa de texto.')}});
+  $('#b-val',m).addEventListener('click',()=>{
+    res=validarCSV($('#csv',m).value);
+    if(res.erroGeral){out.innerHTML=aviso('erro','<strong>'+esc(res.erroGeral)+'</strong>','alert');return}
+    out.innerHTML='<h2 style="margin-top:1.5rem">Resultado da conferência</h2><p class="contagem" style="color:var(--ink)"><strong>'+res.validos.length+'</strong> de '+res.total+' linhas estão prontas para importar. <strong>'+res.erros.length+'</strong> '+(res.erros.length===1?'linha tem':'linhas têm')+' problema.</p>'+
+     (res.erros.length?'<div class="rolagem" role="region" aria-label="Linhas com problema" tabindex="0"><table><caption class="sr">Linhas com problema</caption><thead><tr><th scope="col">Linha</th><th scope="col">Tombo</th><th scope="col">Título</th><th scope="col">Problema</th></tr></thead><tbody>'+res.erros.map(e=>'<tr><td>'+e.n+'</td><td>'+esc(e.tombo||'—')+'</td><td>'+esc(e.titulo||'—')+'</td><td><span class="tag tag-erro">'+icon('alert')+'<span style="white-space:normal">'+esc(e.motivo)+'</span></span></td></tr>').join('')+'</tbody></table></div>':'')+
+     (res.validos.length?'<div class="linha-acoes"><button type="button" class="btn btn-primary" id="b-imp">Importar '+plural(res.validos.length,'livro válido','livros válidos')+'</button><span class="dica" style="margin:0">As linhas com problema não serão importadas.</span></div>':aviso('erro','<strong>Nenhuma linha válida.</strong><p>Corrija a planilha e confira de novo.</p>'));
+    const bi=$('#b-imp',m);
+    if(bi)bi.addEventListener('click',async()=>{
+      if(!await confirmar('Importar '+plural(res.validos.length,'livro','livros')+'?','<p>Os livros entram como <strong>Disponíveis</strong>. Livros já cadastrados não são alterados.</p>','Importar'))return;
+      res.validos.forEach(v=>db.livros.push({id:db.seq.livro++,tombo:v.tombo,titulo:v.titulo,autor:v.autor,editora:v.editora,ano:v.ano,categoria:v.categoria,situacao:'DISPONIVEL',criado:hoje()}));
+      registrar('IMPORTACAO_ACERVO',{det:plural(res.validos.length,'livro importado','livros importados')});
+      out.innerHTML=aviso('ok','<strong>'+plural(res.validos.length,'livro importado','livros importados')+'.</strong><p>Os livros já aparecem em <a href="#livros">Livros</a>.</p>','status');toast('Importação concluída.');
+    });
+  });
+}
+
+/* ---------- Backup ---------- */
+function rBackup(m){
+  const ult=db.movs.filter(x=>x.tipo==='BACKUP').sort((a,b)=>b.dh.localeCompare(a.dh))[0];
+  m.innerHTML='<h1>Backup</h1><p class="sub">A cópia de segurança guarda todos os dados em um único arquivo, que você leva em um pendrive.</p>'+
+  '<div class="inicio-grid" style="margin-top:1rem"><section class="bloco" aria-labelledby="h-b1"><h2 id="h-b1">Fazer backup agora</h2>'+
+   '<p style="margin:.6rem 0">'+(ult?'Último backup: <strong>'+fmtDH(ult.dh)+'</strong> por '+esc(opPor(ult.opId).nome)+'.':'Ainda não há backup registrado.')+'</p>'+
+   '<p class="dica">Recomendação: faça um backup ao fechar a biblioteca e guarde o pendrive em local seguro. O arquivo contém dados pessoais dos leitores.</p>'+
+   '<div class="linha-acoes"><button class="btn btn-primary" type="button" id="b-bk">'+icon('archive')+'Fazer backup</button></div><div id="bk-res" role="status"></div></section>'+
+  '<section class="bloco" aria-labelledby="h-b2"><h2 id="h-b2">Restaurar um backup</h2><p style="margin:.6rem 0">Use só se os dados se perderam. Os dados atuais serão substituídos pelos do arquivo.</p>'+
+   '<div class="linha-acoes"><button class="btn btn-perigo" type="button" id="b-rs">Restaurar de um arquivo</button></div><div id="rs-res" role="status"></div></section></div>';
+  $('#b-bk',m).addEventListener('click',()=>{
+    const d=new Date(),nome='biblioteca-'+isoLocal(d)+'-'+pad(d.getHours())+pad(d.getMinutes())+'.db';
+    registrar('BACKUP',{det:'Arquivo '+nome});
+    $('#bk-res',m).innerHTML=aviso('ok','<strong>Backup feito.</strong><p>Arquivo: <strong>'+esc(nome)+'</strong>. No sistema final você escolhe o pendrive como destino.</p>');toast('Backup registrado.');
+  });
+  $('#b-rs',m).addEventListener('click',async()=>{
+    if(await confirmar('Restaurar um backup?','<p>Todos os dados atuais serão <strong>substituídos</strong> pelos dados do arquivo escolhido. Essa ação não pode ser desfeita.</p><p class="dica">No protótipo, a restauração é apenas simulada.</p>','Escolher arquivo','btn-perigo'))
+      $('#rs-res',m).innerHTML=aviso('info','<strong>Restauração simulada.</strong><p>No sistema final, aqui você escolhe o arquivo de backup no computador.</p>');
+  });
+}
+
+/* ---------- Operadores ---------- */
+function rOperadores(m){
+  if(sessao.perfil!=='ADMINISTRADOR'){m.innerHTML='<h1>Operadores</h1>'+aviso('erro','<strong>Só administradores podem gerenciar operadores.</strong>','alert');return}
+  m.innerHTML='<h1>Operadores</h1><p class="sub">Pessoas que entram no sistema com login e senha. Operadores não são apagados, só inativados, para o histórico sempre mostrar quem fez cada coisa.</p>'+
+  '<div class="rolagem" role="region" aria-label="Tabela de operadores" tabindex="0"><table><caption class="sr">Operadores</caption><thead><tr><th scope="col">Nome</th><th scope="col">Login</th><th scope="col">Perfil</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead><tbody id="tb-o"></tbody></table></div>'+
+  '<h2 style="margin-top:2rem">Novo operador</h2><form id="f-op" novalidate style="max-width:40rem"><div id="resumo"></div><div class="grade2">'+campo('onome','Nome',{req:1})+campo('ologin','Login',{req:1,dica:'Sem espaços. Exemplo: joana.'})+'</div><div class="grade2">'+
+   campo('osenha','Senha',{req:1,tipo:'password',ac:'new-password',dica:'Pelo menos 6 caracteres.'})+
+   '<div><label for="operfil">Perfil</label><select id="operfil"><option value="OPERADOR">Operador</option><option value="ADMINISTRADOR">Administrador</option></select><p class="dica">Administradores também gerenciam operadores.</p></div></div>'+
+   '<div class="linha-acoes"><button class="btn btn-primary" type="submit">Cadastrar operador</button></div></form>';
+  function tabela(){
+    $('#tb-o',m).innerHTML=db.operadores.map(o=>'<tr><th scope="row" style="white-space:normal;border-bottom:1px solid var(--line)">'+esc(o.nome)+'</th><td>'+esc(o.login)+'</td><td>'+(o.perfil==='ADMINISTRADOR'?'Administrador':'Operador')+'</td><td>'+tag(o.ativo?{k:'ok',t:'Ativo',i:'check'}:{k:'neutro',t:'Inativo',i:'ban'})+'</td>'+
+      '<td><button type="button" class="btn" data-act="op-alt" data-v="'+o.id+'">'+(o.ativo?'Inativar':'Reativar')+'</button> <button type="button" class="btn" data-act="op-senha" data-v="'+o.id+'">Redefinir senha</button></td></tr>').join('');
+  }
+  tabela();
+  m.addEventListener('click',async ev=>{
+    const a=ev.target.closest('[data-act]');if(!a)return;const o=opPor(Number(a.dataset.v));
+    if(a.dataset.act==='op-alt'){
+      if(o.ativo&&o.perfil==='ADMINISTRADOR'&&db.operadores.filter(x=>x.ativo&&x.perfil==='ADMINISTRADOR').length<2){await dialogo('Não é possível inativar','<p>Precisa existir sempre pelo menos um administrador ativo. Cadastre outro administrador antes.</p>',[{rotulo:'Entendi',valor:'ok',cls:'btn-primary'}]);return}
+      if(o.ativo&&!await confirmar('Inativar '+o.nome+'?','<p>'+esc(o.nome)+' não conseguirá mais entrar no sistema. O histórico é mantido.</p>','Inativar','btn-perigo'))return;
+      o.ativo=o.ativo?0:1;salvar();tabela();toast(o.nome+(o.ativo?' reativado(a).':' inativado(a).'));
+    }
+    if(a.dataset.act==='op-senha'){await dialogo('Redefinir senha','<p>No sistema final, você define uma senha provisória para <strong>'+esc(o.nome)+'</strong>, que deverá ser trocada no próximo acesso.</p><p class="dica">No protótipo, a senha de demonstração continua sendo “demo”.</p>',[{rotulo:'Entendi',valor:'ok',cls:'btn-primary'}])}
+  });
+  $('#f-op',m).addEventListener('submit',ev=>{
+    ev.preventDefault();const f=ev.target,v=id=>f.elements[id].value.trim(),er={};
+    if(!v('onome'))er.onome='Informe o nome.';
+    if(!v('ologin'))er.ologin='Informe o login.';else if(/\s/.test(v('ologin')))er.ologin='O login não pode ter espaços.';else if(db.operadores.some(o=>norm(o.login)===norm(v('ologin'))))er.ologin='Este login já existe.';
+    if(v('osenha').length<6)er.osenha='A senha precisa ter pelo menos 6 caracteres.';
+    mostrarErros(f,er,$('#resumo',m));if(Object.keys(er).length)return;
+    db.operadores.push({id:db.seq.op++,nome:v('onome'),login:v('ologin'),senha:v('osenha'),perfil:f.elements.operfil.value,ativo:1});salvar();
+    toast('Operador cadastrado: '+v('onome')+'.');rota();
+  });
+}
+
+/* ---------- sessão, ajustes e eventos globais ---------- */
+function entrar(login,senha){
+  const o=db.operadores.find(x=>norm(x.login)===norm(login));
+  const ok=o&&o.senha===senha;
+  if(!ok){$('#login-msg').innerHTML=aviso('erro','<strong>Login ou senha incorretos.</strong><p>Confira os dois campos e tente de novo.</p>','alert');$('#login').focus();return}
+  if(!o.ativo){$('#login-msg').innerHTML=aviso('erro','<strong>Este acesso está bloqueado.</strong><p>Procure o administrador do sistema.</p>','alert');return}
+  sessao=o;registrar('ACESSO',{det:'Entrada no sistema'});
+  location.hash='#inicio';montarEsqueleto();rota();resetIdle();
+}
+function sair(msg){sessao=null;clearTimeout(tWarn);clearTimeout(tOut);history.replaceState(null,'',location.pathname+location.search);renderLogin(msg)}
+function resetIdle(){clearTimeout(tWarn);if(!sessao)return;tWarn=setTimeout(avisoIdle,window.CFG.idleWarn)}
+async function avisoIdle(){
+  if(!sessao)return;
+  if($('#dlg').open){tWarn=setTimeout(avisoIdle,5000);return}
+  tOut=setTimeout(()=>{const d=$('#dlg');if(d.open)d.close('expirou');sair('Sua sessão foi bloqueada por inatividade. Entre de novo para continuar.')},window.CFG.idleLogout);
+  await dialogo('Você ainda está aí?','<p>Por segurança, a sessão será bloqueada em 1 minuto se nada for feito.</p>',[{rotulo:'Continuar usando',valor:'sim',cls:'btn-primary'}]);
+  clearTimeout(tOut);resetIdle();
+}
+function aplicarAjustes(){
+  try{const s=localStorage.getItem('biblioteca-proto-ajustes');if(s){const a=JSON.parse(s);if(a.size)document.documentElement.dataset.size=a.size;if(a.contrast)document.documentElement.dataset.contrast=a.contrast}}catch(e){}
+}
+function guardarAjustes(){try{localStorage.setItem('biblioteca-proto-ajustes',JSON.stringify({size:document.documentElement.dataset.size,contrast:document.documentElement.dataset.contrast}))}catch(e){}}
+function atualizarAjustes(){$$('.ajustes').forEach(el=>{el.outerHTML=ajustesHTML()})}
+
+document.addEventListener('click',ev=>{
+  if(sessao)resetIdle();
+  const a=ev.target.closest('[data-act]');
+  if(ev.target.closest('#pular')){ev.preventDefault();const c=$('#conteudo');if(c)c.focus();return}
+  const fo=ev.target.closest('[data-foco]');if(fo){const i=$('#'+fo.dataset.foco);if(i)i.focus();return}
+  if(!a)return;
+  const act=a.dataset.act;
+  if(act==='fechar-toast'){$('#aviso-flutuante').innerHTML=''}
+  else if(act==='tamanho'){document.documentElement.dataset.size=a.dataset.v;guardarAjustes();atualizarAjustes();const n=$('[data-act="tamanho"][data-v="'+a.dataset.v+'"]');if(n)n.focus()}
+  else if(act==='contraste'){const h=document.documentElement;h.dataset.contrast=h.dataset.contrast==='alto'?'normal':'alto';guardarAjustes();atualizarAjustes();const n=$('[data-act="contraste"]');if(n)n.focus()}
+  else if(act==='sair'){sair('Você saiu do sistema.')}
+  else if(act==='demo'){rodarDemo(a.dataset.v)}
+  else if(act==='outro-emp'){rota()}
+  else if(act==='det-livro'){detalheLivro(Number(a.dataset.v))}
+  else if(act==='det-leitor'){detalheLeitor(Number(a.dataset.v))}
+  else if(act==='ir-devolver'){prefill={screen:'devolver',empId:Number(a.dataset.v)};ir('devolver')}
+});
+document.addEventListener('keydown',()=>{if(sessao)resetIdle()});
+document.addEventListener('submit',ev=>{
+  if(ev.target.id==='f-login'){ev.preventDefault();entrar($('#login').value,$('#senha').value)}
+});
+window.addEventListener('hashchange',rota);
+
+aplicarAjustes();
+db=carregar();
+if(!db.operadores)db=semear();
+renderLogin();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Sempre LF no repositório e no checkout (inclusive no Windows),
+# para o Prettier não acusar diferença de quebra de linha.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.pdf binary
